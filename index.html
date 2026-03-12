@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>张滢秋 | 游戏营销手账作品集</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           全局设定
+           ========================================= */
+        :root {
+            --paper-bg: #fdfaf6;      
+            --text-main: #4a4540;     
+            --text-light: #8a8279;    
+            --accent-pink: #f48fb1;   
+            --accent-yellow: #f2cb7c; 
+            --accent-green: #9fb392;
+            --tape-color-1: rgba(244, 143, 177, 0.35); 
+            --tape-color-2: rgba(220, 198, 176, 0.45); 
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; cursor: none !important; }
+
+        body {
+            font-family: 'Helvetica Neue', 'PingFang SC', 'Nunito', sans-serif;
+            font-size: 14px; color: var(--text-main);
+            overflow-x: hidden; line-height: 1.8;
+            background-color: var(--paper-bg);
+            background-image: url('page-bg.jpg'); 
+            background-size: cover; background-attachment: fixed;
+            position: relative;
+        }
+
+        body::before {
+            content: ''; position: fixed; top:0; left:0; width:100%; height:100%;
+            background-image: radial-gradient(var(--text-light) 1px, transparent 1px);
+            background-size: 25px 25px; opacity: 0.06; z-index: -2; pointer-events: none;
+        }
+
+        /* =========================================
+           极简鼠标交互
+           ========================================= */
+        #custom-cursor {
+            position: fixed; top: 0; left: 0; 
+            width: 12px; height: 12px;
+            margin-left: -6px; margin-top: -6px; 
+            background: var(--accent-pink); border-radius: 50%;
+            pointer-events: none; z-index: 10000;
+            transition: width 0.2s ease, height 0.2s ease, margin 0.2s ease, background 0.2s ease;
+        }
+        #custom-cursor.hovering {
+            width: 20px; height: 20px;
+            margin-left: -10px; margin-top: -10px;
+            background: rgba(244, 143, 177, 0.65); 
+        }
+
+        /* =========================================
+           排版框架
+           ========================================= */
+        .container { max-width: 1100px; margin: 0 auto; padding: 60px 30px; position: relative; z-index: 1; }
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .section-title {
+            font-size: 2.2rem; font-weight: 900; letter-spacing: 1px;
+            margin: 80px 0 30px; color: var(--text-main); position: relative; display: inline-block;
+        }
+        .section-title::before {
+            content: ''; position: absolute; bottom: 8px; left: -5px; right: -15px;
+            height: 12px; background: var(--accent-yellow); opacity: 0.35; z-index: -1; border-radius: 6px;
+        }
+        
+        .section-subtitle {
+            font-size: 1rem; color: var(--accent-green); font-weight: bold; 
+            margin-top: -20px; margin-bottom: 30px; padding-left: 15px; border-left: 3px solid var(--accent-pink);
+        }
+
+        /* =========================================
+           Hero 区域
+           ========================================= */
+        .hero-section {
+            display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 40px;
+            align-items: center; margin-bottom: 80px; padding: 80px 50px; 
+            border-radius: 12px; box-shadow: 0 15px 40px rgba(0,0,0,0.05); 
+            position: relative; overflow: hidden;
+            background-image: linear-gradient(110deg, rgba(253, 250, 246, 0.98) 45%, rgba(253, 250, 246, 0.1) 100%), url('hero-bg.jpg');
+            background-size: cover; background-position: center right; border: 1px solid #fff;
+        }
+
+        .hero-text h1 { font-size: 5rem; font-weight: 900; line-height: 1; margin-bottom: 15px; letter-spacing: -2px; color: var(--text-main); }
+        .hero-text h2 { font-size: 1.2rem; color: var(--text-light); font-weight: 700; margin-bottom: 25px; letter-spacing: 2px; }
+
+        .contact-tags { display: flex; gap: 12px; flex-wrap: wrap; }
+        .contact-tags span {
+            font-size: 0.85rem; border: 1px solid #e0dcd5; color: var(--text-main);
+            padding: 8px 18px; border-radius: 40px; font-weight: bold; transition: 0.3s;
+            background: rgba(255,255,255,0.7); backdrop-filter: blur(4px);
+        }
+        .contact-tags span:hover { background: var(--accent-pink); color: #fff; border-color: var(--accent-pink); }
+
+        /* =========================================
+           手账组件：白框与胶带
+           ========================================= */
+        .white-card {
+            background: #ffffff; border-radius: 8px; padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.04); border: 1px solid #f0ede9;
+            position: relative; transition: 0.4s;
+        }
+        .white-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.08); }
+
+        .tape {
+            position: absolute; top: -12px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+            width: 90px; height: 26px; background: var(--tape-color-1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05); z-index: 5; backdrop-filter: blur(3px); border-radius: 2px;
+        }
+        .tape.angle-right { transform: translateX(-50%) rotate(3deg); background: var(--tape-color-2); }
+        .tape.short { width: 60px; top: -10px; }
+
+        /* =========================================
+           UGC活动亮点
+           ========================================= */
+        .highlights-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 35px; width: 100%; }
+        
+        .photo-placeholder {
+            width: calc(100% + 50px); height: 180px; background: #f9f8f6; 
+            margin: -25px -25px 25px -25px; position: relative;
+            display: flex; align-items: center; justify-content: center; color: #bcaaa4;
+            border-bottom: 1px solid #f0ede9; border-radius: 8px 8px 0 0; overflow: hidden;
+        }
+        .photo-placeholder img { width: 100%; height: 100%; object-fit: cover; position: absolute; top:0; left:0; transition: 0.5s; }
+        .white-card:hover .photo-placeholder img { transform: scale(1.03); }
+
+        .white-card h3 { font-size: 1.3rem; margin-bottom: 15px; font-weight: 800;}
+        .data-wrap { display: flex; justify-content: space-between; margin-bottom: 15px;}
+        .big-number { font-size: 2.8rem; font-weight: 900; color: var(--text-main); display: block; line-height: 1; letter-spacing: -1px;}
+        .data-label { font-size: 0.8rem; color: var(--text-light); text-transform: uppercase;}
+        .desc-text { font-size: 0.95rem; color: var(--text-light); line-height: 1.7;}
+
+        /* =========================================
+           B站达人营销showcase
+           ========================================= */
+        .bili-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 100%; margin-bottom: 40px; }
+        
+        .video-card {
+            background: #ffffff; padding: 15px 15px 20px 15px; 
+            border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+            position: relative; transition: 0.3s; border: 1px solid #f0ede9;
+        }
+        .video-card:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); border-color: var(--accent-pink);}
+        
+        .iframe-wrapper { width: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; border-radius: 4px; }
+        .iframe-wrapper iframe { width: 100%; height: 100%; border: none; }
+        
+        .video-title { text-align: center; margin-top: 15px; font-size: 0.9rem; font-weight: bold; color: var(--text-main); line-height: 1.5; }
+        .video-subtitle { font-size: 0.8rem; font-weight: normal; color: var(--text-light); display: block; margin-top: 2px;}
+
+        /* =========================================
+           效果类短视频
+           ========================================= */
+        .video-gallery { 
+            display: flex; 
+            flex-wrap: nowrap;
+            justify-content: center; 
+            gap: 25px; width: 100%; 
+            padding: 10px 5px 30px 5px;
+            overflow-x: auto; 
+            scrollbar-width: none; 
+        }
+        .video-gallery::-webkit-scrollbar { display: none; }
+
+        .polaroid {
+            flex: 0 0 200px;
+            background: #fff; padding: 10px 10px 30px 10px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.05); transition: 0.4s;
+            text-align: center; text-decoration: none; color: var(--text-main); position: relative; border-radius: 4px; border: 1px solid #f0ede9;
+        }
+        .polaroid:hover { transform: translateY(-5px) rotate(0deg) !important; box-shadow: 0 15px 30px rgba(0,0,0,0.08); z-index: 10;}
+        .polaroid-img { width: 100%; height: 260px; background: #eee; position: relative; overflow: hidden; border-radius: 2px;}
+        .polaroid-img img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s;}
+        .polaroid:hover .polaroid-img img { transform: scale(1.05); }
+        .play-btn {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 40px; height: 40px; background: rgba(255,255,255,0.9); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--accent-pink);
+        }
+        .polaroid p { margin-top: 12px; font-weight: bold; font-size: 0.85rem; color: var(--text-light); line-height: 1.3; }
+
+        /* =========================================
+           社区运营亮点
+           ========================================= */
+        .community-gallery { display: flex; gap: 15px; margin-top: 25px; }
+        .community-screenshot {
+            flex: 1; height: 130px; background: #f9f8f6; border-radius: 6px; 
+            display: flex; align-items: center; justify-content: center;
+            color: #bcaaa4; font-size: 0.85rem; border: 1px dashed #e0dcd5; position: relative; overflow: hidden;
+        }
+        .community-screenshot img { width: 100%; height: 100%; object-fit: cover; position: absolute; top:0; left:0; }
+
+        /* =========================================
+           关于我模块
+           ========================================= */
+        .about-me-grid {
+            display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 50px; align-items: center;
+        }
+        .about-list li { margin-bottom: 12px; padding-left: 5px; }
+        .about-list li strong { color: var(--accent-pink); }
+
+        /* =========================================
+           自制小游戏体验
+           ========================================= */
+        .game-zone { width: 100%; padding: 40px; background: #fff; border-radius: 12px; margin-top: 20px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.04); border: 1px solid #f0ede9;}
+        iframe.game-frame { width: 100%; height: 550px; border: none; background: #fafafa; border-radius: 8px; border: 1px solid #eee;}
+
+        @media (max-width: 900px) {
+            .hero-section { grid-template-columns: 1fr; text-align: center; padding: 50px 20px; background-image: linear-gradient(to bottom, rgba(253, 250, 246, 0.95) 50%, rgba(253, 250, 246, 0.2) 100%), url('hero-bg.jpg');}
+            .hero-text h1 { font-size: 4rem; }
+            .highlights-grid, .bili-grid, .about-me-grid { grid-template-columns: 1fr; }
+            .contact-tags { justify-content: center; }
+            #custom-cursor { display: none; } * { cursor: auto !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="custom-cursor"></div>
+
+    <div class="container">
+        
+        <header class="hero-section reveal">
+            <div class="hero-text">
+                <h1>张滢秋</h1>
+                <h2>GAME CONTENT MARKETING</h2>
+                <p class="section-subtitle" style="margin-top: 0; margin-bottom: 30px;">用内容打破圈层，用数据驱动增长。</p>
+                <div class="contact-tags">
+                    <span class="interactive-element">WeChat: ddiiuuoo</span>
+                    <span class="interactive-element">Tel: 13337463010</span>
+                    <span class="interactive-element">Mail: 459361214@qq.com</span>
+                </div>
+            </div>
+            <div></div> 
+        </header>
+
+        <h2 class="section-title reveal">UGC活动亮点</h2>
+        <div class="highlights-grid">
+            <div class="white-card reveal interactive-element" style="transform: rotate(-1deg);">
+                <div class="tape angle-right"></div>
+                <div class="photo-placeholder">
+                    <img src="dudu.jpg" alt="嘟嘟脸海报位">
+                </div>
+                <h3>《嘟嘟脸恶作剧》公测激励</h3>
+                <div class="data-wrap">
+                    <div><span class="big-number">6000<span style="font-size:1.2rem;font-weight:400;">w+</span></span><span class="data-label">总播放量 (VV)</span></div>
+                    <div><span class="big-number">8000<span style="font-size:1.2rem;font-weight:400;">+</span></span><span class="data-label">优质稿件</span></div>
+                </div>
+                <p class="desc-text">深度挖掘高创作潜力玩家，沉淀核心 KOC 40+人，推动 UGC 产出率突破 50%。</p>
+            </div>
+
+            <div class="white-card reveal interactive-element" style="transform: rotate(1deg); transition-delay: 0.1s;">
+                <div class="tape"></div>
+                <div class="photo-placeholder">
+                    <img src="sanmou.jpg" alt="三谋海报位">
+                </div>
+                <h3>《三国谋定天下》周年庆</h3>
+                <div class="data-wrap">
+                    <div><span class="big-number">2500<span style="font-size:1.2rem;font-weight:400;">w+</span></span><span class="data-label">总体播放量</span></div>
+                    <div><span class="big-number">1000<span style="font-size:1.2rem;font-weight:400;">+</span></span><span class="data-label">参与创作者</span></div>
+                </div>
+                <p class="desc-text">跨界破圈操盘：设立游戏/鬼畜等多赛道。主导直播带量，ROI 显著高于行业水平。</p>
+            </div>
+        </div>
+
+        <h2 class="section-title reveal" style="margin-top: 60px;">B站达人营销showcase</h2>
+        <div class="bili-grid reveal">
+            <div class="video-card interactive-element" style="transform: rotate(-1deg);">
+                <div class="tape short"></div>
+                <div class="iframe-wrapper"><iframe src="https://player.bilibili.com/player.html?bvid=BV1T6NqzJESX&page=1&high_quality=1&danmaku=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe></div>
+                <div class="video-title">品牌传播向 01<span class="video-subtitle">三谋优质二创视频（全站Top48）</span></div>
+            </div>
+            <div class="video-card interactive-element" style="transform: rotate(1deg);">
+                <div class="tape short angle-right"></div>
+                <div class="iframe-wrapper"><iframe src="https://player.bilibili.com/player.html?bvid=BV1CZqpBaEz7&page=1&high_quality=1&danmaku=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe></div>
+                <div class="video-title">品牌传播向 02<span class="video-subtitle">嘟嘟脸站内播放量最高作品</span></div>
+            </div>
+            <div class="video-card interactive-element" style="transform: rotate(-1deg);">
+                <div class="tape short"></div>
+                <div class="iframe-wrapper"><iframe src="https://player.bilibili.com/player.html?bvid=BV1u2q3B3E35&page=1&high_quality=1&danmaku=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe></div>
+                <div class="video-title">品牌传播向 03<span class="video-subtitle">传播&转化优秀作品</span></div>
+            </div>
+            <div class="video-card interactive-element" style="transform: rotate(2deg);">
+                <div class="tape short angle-right"></div>
+                <div class="iframe-wrapper"><iframe src="https://player.bilibili.com/player.html?bvid=BV1cEfCBTEtk&page=1&high_quality=1&danmaku=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe></div>
+                <div class="video-title">品牌传播向 04<span class="video-subtitle">嘟嘟脸高质量二创动画</span></div>
+            </div>
+            <div class="video-card interactive-element" style="transform: rotate(-1deg);">
+                <div class="tape short"></div>
+                <div class="iframe-wrapper"><iframe src="https://player.bilibili.com/player.html?bvid=BV14mhpzBE5Y&page=1&high_quality=1&danmaku=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe></div>
+                <div class="video-title">品牌传播向 05<span class="video-subtitle">明末：渊虚之羽高质量混剪</span></div>
+            </div>
+            <div class="video-card interactive-element" style="transform: rotate(1deg);">
+                <div class="tape short angle-right"></div>
+                <div class="iframe-wrapper"><iframe src="https://player.bilibili.com/player.html?bvid=BV1TLb5z6EuC&page=1&high_quality=1&danmaku=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe></div>
+                <div class="video-title">品牌传播向 06<span class="video-subtitle">三谋优质破圈二创视频</span></div>
+            </div>
+        </div>
+
+        <h2 class="section-title reveal" style="margin-top: 60px;">效果类短视频</h2>
+        <div class="video-gallery reveal">
+            <a href="https://www.tiktok.com/@euronbaleagueedits/video/7476586858529525035" target="_blank" class="polaroid interactive-element" style="transform: rotate(-2deg);">
+                <div class="tape angle-right"></div>
+                <div class="polaroid-img"><img src="tk1.jpg" alt="TikTok 1"><div class="play-btn">▶</div></div>
+                <p>TWDS达人视频01</p>
+            </a>
+            <a href="https://www.tiktok.com/@bilginfinity/video/7467544812078550290" target="_blank" class="polaroid interactive-element" style="transform: rotate(1deg);">
+                <div class="tape"></div>
+                <div class="polaroid-img"><img src="tk2.jpg" alt="TikTok 2"><div class="play-btn">▶</div></div>
+                <p>TWDS达人视频02</p>
+            </a>
+            <a href="https://www.douyin.com/video/7380728165498359051" target="_blank" class="polaroid interactive-element" style="transform: rotate(2deg);">
+                <div class="tape angle-right"></div>
+                <div class="polaroid-img"><img src="dy2.jpg" alt="Douyin 2"><div class="play-btn">▶</div></div>
+                <p>战火勋章优质UGC素材</p>
+            </a>
+            <a href="https://v.douyin.com/iM5nbmAB/" target="_blank" class="polaroid interactive-element" style="transform: rotate(-1deg);">
+                <div class="tape"></div>
+                <div class="polaroid-img"><img src="dy3.jpg" alt="Douyin 3"><div class="play-btn">▶</div></div>
+                <p>战火勋章爆款素材</p>
+            </a>
+        </div>
+
+        <h2 class="section-title reveal" style="margin-top: 60px;">社区运营亮点</h2>
+        <div class="highlights-grid">
+            <div class="white-card reveal interactive-element" style="transform: rotate(1deg);">
+                <div class="tape angle-right"></div>
+                <h3>社区生态与数据增长</h3>
+                <div class="data-wrap" style="margin-bottom: 5px;">
+                    <div><span class="big-number">4800<span style="font-size:1rem;font-weight:400;">+</span></span><span class="data-label">公众号增粉</span></div>
+                    <div><span class="big-number">14<span style="font-size:1rem;font-weight:400;">%</span></span><span class="data-label">增长率超</span></div>
+                    <div><span class="big-number">30<span style="font-size:1rem;font-weight:400;">%</span></span><span class="data-label">互动率提升</span></div>
+                </div>
+                <div class="data-wrap" style="border-top: 1px dashed #f0ede9; padding-top: 15px;">
+                    <div><span class="big-number">370<span style="font-size:1rem;font-weight:400;">+</span></span><span class="data-label">城建大赛收稿</span></div>
+                    <div><span class="big-number">10<span style="font-size:1rem;font-weight:400;">%</span></span><span class="data-label">互动播比超</span></div>
+                </div>
+                <p class="desc-text" style="margin-top: 10px;">6 个月实现社区数据的快速攀升。独立完成周年庆等全案策划执行，强化游戏标签，完成玩家生态从 0 到 1 搭建。</p>
+                <div class="community-gallery">
+                    <div class="community-screenshot"><img src="screenshot1.jpg" alt="社区截图1"></div>
+                    <div class="community-screenshot"><img src="screenshot2.jpg" alt="社区截图2"></div>
+                </div>
+            </div>
+
+            <div class="video-card reveal interactive-element" style="transform: rotate(-1deg); display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="tape"></div>
+                <h3 style="font-size: 1.3rem; margin-bottom: 15px; font-weight: 800; text-align: left;">周年庆盛典回顾</h3>
+                <p class="desc-text" style="margin-bottom: 15px;">直接点击下方播放，查看社区周年庆活动官方精选内容：</p>
+                <div class="iframe-wrapper" style="box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
+                    <iframe src="https://player.bilibili.com/player.html?bvid=BV1tr421b7FK&page=1&high_quality=1&danmaku=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title reveal" style="margin-top: 60px;">关于我</h2>
+        <p class="section-subtitle reveal">或许你还想知道更多......</p>
+        <div class="about-me-grid reveal">
+            <div class="polaroid interactive-element" style="transform: rotate(-3deg); width: 100%; max-width: 320px; margin: 0 auto; flex: none;">
+                <div class="tape angle-right"></div>
+                <div class="polaroid-img" style="height: 380px;">
+                    <img src="life-photo.jpg" alt="生活照位">
+                </div>
+                <p style="font-family: 'Helvetica Neue', 'PingFang SC', sans-serif; margin-top: 15px; font-weight: bold; color: var(--text-light);">e人，奇思妙想选手</p>
+            </div>
+            
+            <div class="white-card interactive-element" style="transform: rotate(1deg);">
+                <div class="tape"></div>
+                <h3 style="color: var(--accent-pink); margin-bottom: 20px;">🎮 游戏营销人 & 资深玩家</h3>
+                <ul class="about-list" style="color: var(--text-light); line-height: 2;">
+                    <li><strong>全栈营销打法：</strong>具备游戏内容营销、发行运营及海外推广经验，熟练掌握公测、版本更新等核心节点打法。</li>
+                    <li><strong>生态与转化：</strong>深谙 B 站内容分发逻辑与创作者生态；具备强品效协同意识，能通过数据复盘持续优化素材转化链路。</li>
+                    <li><strong>国际化视野：</strong>具备海外工作经历，英语（CET-6）可作为工作语言支持跨区域协作；积极运用 AI 工具提升内容效率。</li>
+                    <li><strong>硬核游戏热爱：</strong>英雄联盟 2500h+ 玩家，广泛涉猎 SLG (战火勋章/三谋)、RPG (崩铁/绝区零)、乙女向及音游等全品类，懂游戏更懂玩家诉求。</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2 class="section-title reveal" style="margin-top:60px;">自制小游戏体验</h2>
+        <p class="section-subtitle reveal">来都来了，玩一局再走吧~（需要搭🪜哦）</p>
+        <div class="game-zone white-card reveal interactive-element">
+            <div class="tape"></div>
+            <iframe src="https://fishcat-nine.vercel.app/" title="自制网页游戏" class="game-frame"></iframe>
+        </div>
+
+    </div>
+
+    <script>
+        const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('active'); obs.unobserve(entry.target); }});
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        const cursor = document.getElementById('custom-cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+        });
+        
+        document.querySelectorAll('.interactive-element').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+        });
+    </script>
+</body>
+</html>
